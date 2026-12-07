@@ -1,6 +1,6 @@
 # yolo26-vision-playground
 
-Academic playground to compare computer vision tasks with YOLO26. Current task: **visual quality control**, with two analysis levels: object detection (boxes) and instance segmentation (pixel masks). The task selector is meant to grow with more tasks later; do not couple code or naming to a single task.
+Open playground to compare computer vision tasks with YOLO26. It currently offers two analysis levels: object detection (boxes) and instance segmentation (pixel masks), using the generic COCO-pretrained models. Keep naming and copy use-case agnostic.
 
 ## Stack
 
@@ -32,4 +32,4 @@ npx tsc --noEmit                    # type-check
 ## Layout
 
 - `backend/app/routes/` endpoints (`health`, `images`, `inference`), `backend/app/ml/yolo_handler.py` inference, `backend/app/models.py` schemas.
-- `frontend/src/pages/QualityControl.tsx` main page; `frontend/src/components/` selectors and the results viewer.
+- `frontend/src/pages/Playground.tsx` main page; `frontend/src/components/` selectors and the results viewer.

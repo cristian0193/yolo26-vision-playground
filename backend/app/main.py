@@ -9,7 +9,7 @@ logger = logging.getLogger(__name__)
 
 # Create FastAPI app
 app = FastAPI(
-    title="Visual Quality Control API",
+    title="YOLO26 Vision Playground API",
     description="API for object detection and instance segmentation using YOLOv26",
     version="1.0.0"
 )
@@ -33,7 +33,7 @@ app.include_router(inference.router)
 async def root():
     """Root endpoint."""
     return {
-        "message": "Visual Quality Control API",
+        "message": "YOLO26 Vision Playground API",
         "version": "1.0.0",
         "docs": "/docs"
     }

@@ -1,5 +1,5 @@
 {
-  "name": "visual-quality-control",
+  "name": "yolo26-vision-playground",
   "version": "1.0.0",
   "type": "module",
   "scripts": {

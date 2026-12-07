@@ -4,7 +4,7 @@ import AnalysisModePicker from '../components/AnalysisModePicker'
 import ImageSelector from '../components/ImageSelector'
 import ResultsViewer from '../components/ResultsViewer'
 
-export default function QualityControl() {
+export default function Playground() {
   const [mode, setMode] = useState<Mode>('detection')
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [file, setFile] = useState<File | null>(null)
@@ -45,15 +45,9 @@ export default function QualityControl() {
     <div className="min-h-screen bg-gray-900 text-white flex flex-col">
       <header className="px-6 py-3 border-b border-gray-800 flex items-center justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-xl font-bold">Visión por computador · YOLO26</h1>
+          <h1 className="text-xl font-bold">YOLO26 Vision Playground</h1>
           <p className="text-xs text-gray-400">Detección de objetos vs. segmentación de instancias</p>
         </div>
-        <label className="text-sm flex items-center gap-2">
-          <span className="text-gray-400">Tarea</span>
-          <select className="bg-gray-800 border border-gray-700 rounded px-2 py-1" defaultValue="qc">
-            <option value="qc">Control de calidad visual</option>
-          </select>
-        </label>
       </header>
 
       <main className="flex-1 grid grid-cols-1 lg:grid-cols-[300px_1fr] gap-6 p-6 min-h-0">

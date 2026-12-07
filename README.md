@@ -1,6 +1,6 @@
 # yolo26-vision-playground
 
-Aplicación académica para comparar **detección de objetos** (cajas) y **segmentación de instancias** (máscaras por píxel) con YOLO26. Tarea disponible: *Control de calidad visual*.
+Aplicación académica para comparar **detección de objetos** (cajas) y **segmentación de instancias** (máscaras por píxel) con YOLO26.
 
 - **Backend:** FastAPI + Ultralytics (`yolo26m.pt` y `yolo26m-seg.pt`, se descargan solos la primera vez).
 - **Frontend:** React + TypeScript + Vite + Tailwind. Las cajas y máscaras se dibujan en el navegador sobre la imagen original.

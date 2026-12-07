@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import QualityControl from './pages/QualityControl'
+import Playground from './pages/Playground'
 
 function App() {
   const [loading, setLoading] = useState(true)
@@ -46,7 +46,7 @@ function App() {
     )
   }
 
-  return <QualityControl />
+  return <Playground />
 }
 
 export default App
