@@ -1,8 +1,10 @@
+from typing import List
+
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse
+
 from app.datasets.coco_loader import COCOLoader
 from app.models import PreloadedImage
-from typing import List
 
 router = APIRouter(prefix="/api/images", tags=["images"])
 loader = COCOLoader()
@@ -10,19 +12,8 @@ loader = COCOLoader()
 
 @router.get("", response_model=List[PreloadedImage])
 async def list_images():
-    """Get list of available preloaded COCO images."""
-    available_images = loader.get_available_images()
-
-    return [
-        PreloadedImage(
-            id=img["id"],
-            name=img["name"],
-            path=img["path"],
-            num_objects=img["num_objects_approx"],
-            classes=img["classes"]
-        )
-        for img in available_images
-    ]
+    """Preloaded sample images."""
+    return [PreloadedImage(**img) for img in loader.get_available_images()]
 
 
 @router.get("/{image_id}/file")

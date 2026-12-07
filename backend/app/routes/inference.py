@@ -1,86 +1,57 @@
-from fastapi import APIRouter, HTTPException, UploadFile, File, Form
+from typing import Optional
+
 import cv2
 import numpy as np
-from typing import Optional
-from app.models import InferenceRequest, InferenceResponse, AnalysisMode
-from app.ml.yolo_handler import YOLOHandler
+from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+
 from app.datasets.coco_loader import COCOLoader
+from app.ml.yolo_handler import YOLOHandler
+from app.models import InferenceResponse, Mode
 
 router = APIRouter(prefix="/api/infer", tags=["inference"])
 
-# Global YOLO handler (initialize once)
-yolo_handler: Optional[YOLOHandler] = None
 coco_loader = COCOLoader()
+_handler: Optional[YOLOHandler] = None
 
 
-def get_yolo_handler() -> YOLOHandler:
-    """Lazy load YOLO handler."""
-    global yolo_handler
-    if yolo_handler is None:
-        yolo_handler = YOLOHandler(model_size="m")
-    return yolo_handler
+def get_handler() -> YOLOHandler:
+    global _handler
+    if _handler is None:
+        _handler = YOLOHandler(model_size="m")
+    return _handler
 
 
 @router.post("", response_model=InferenceResponse)
 async def run_inference(
-    mode: str = Form(...),  # "detection" or "segmentation"
+    mode: str = Form(...),
     confidence_threshold: float = Form(0.5),
     image_id: Optional[str] = Form(None),
-    file: Optional[UploadFile] = File(None)
+    file: Optional[UploadFile] = File(None),
 ):
-    """Run inference on image using YOLOv26.
-
-    Args:
-        mode: "detection" or "segmentation"
-        confidence_threshold: Confidence threshold (0.0 - 1.0)
-        image_id: ID of preloaded image (mutually exclusive with file)
-        file: Uploaded image file (mutually exclusive with image_id)
-    """
-
-    # Load image
-    image_array = None
+    """Run a YOLO26 task on a preloaded image (`image_id`) or an uploaded `file`."""
+    try:
+        task = Mode(mode)
+    except ValueError:
+        raise HTTPException(status_code=400, detail=f"Invalid mode: {mode}")
 
     if image_id:
-        # Load from preloaded COCO samples
-        image_path = coco_loader.data_dir / f"{image_id}.jpg"
-        if not image_path.exists():
+        path = coco_loader.data_dir / f"{image_id}.jpg"
+        if not path.exists():
             raise HTTPException(status_code=404, detail=f"Image {image_id} not found")
-        image_array = cv2.imread(str(image_path))
-
+        image = cv2.imread(str(path))
     elif file:
-        # Load uploaded file
-        contents = await file.read()
-        nparr = np.frombuffer(contents, np.uint8)
-        image_array = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
-
+        data = np.frombuffer(await file.read(), np.uint8)
+        image = cv2.imdecode(data, cv2.IMREAD_COLOR)
     else:
         raise HTTPException(status_code=400, detail="Either image_id or file must be provided")
 
-    if image_array is None or image_array.size == 0:
+    if image is None or image.size == 0:
         raise HTTPException(status_code=400, detail="Failed to load image")
 
-    # Get YOLO handler
-    handler = get_yolo_handler()
-
-    # Run inference
-    if mode == "detection":
-        result = handler.detect(image_array, conf=confidence_threshold)
-        visualized = handler.visualize_detection(image_array, result["objects"])
-    elif mode == "segmentation":
-        result = handler.segment(image_array, conf=confidence_threshold)
-        visualized = handler.visualize_segmentation(image_array, result["objects"])
-    else:
-        raise HTTPException(status_code=400, detail=f"Invalid mode: {mode}")
-
-    # Convert image to base64
-    visualized_b64 = handler.image_to_base64(visualized)
-
-    # Build response
+    result = get_handler().run(image, task, confidence_threshold)
     return InferenceResponse(
-        mode=AnalysisMode(mode),
-        objects=result["objects"],
-        metrics=result["metrics"],
-        visualized_image_base64=visualized_b64,
-        image_width=image_array.shape[1],
-        image_height=image_array.shape[0]
+        mode=task,
+        image_width=image.shape[1],
+        image_height=image.shape[0],
+        **result,
     )

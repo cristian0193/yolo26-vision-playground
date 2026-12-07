@@ -1,18 +1,15 @@
-from pydantic import BaseModel
-from typing import Optional, List
 from enum import Enum
+from typing import List, Optional
+
+from pydantic import BaseModel
 
 
-class AnalysisMode(str, Enum):
+class Mode(str, Enum):
     DETECTION = "detection"
     SEGMENTATION = "segmentation"
-
-
-class InferenceRequest(BaseModel):
-    image_id: Optional[str] = None  # Para imágenes preloaded
-    image_base64: Optional[str] = None  # Para imágenes uploadadas
-    mode: AnalysisMode
-    confidence_threshold: float = 0.5
+    POSE = "pose"
+    CLASSIFICATION = "classification"
+    OBB = "obb"
 
 
 class BoundingBox(BaseModel):
@@ -22,20 +19,21 @@ class BoundingBox(BaseModel):
     y2: float
 
 
-class DetectionObject(BaseModel):
+class DetectedObject(BaseModel):
     class_name: str
     confidence: float
     bbox: BoundingBox
+    mask_coords: Optional[List[List[float]]] = None
+    keypoints: Optional[List[List[float]]] = None  # [x, y, confidence] per keypoint
+    obb: Optional[List[List[float]]] = None  # 4 rotated-box corners
 
 
-class SegmentationObject(BaseModel):
+class ClassPrediction(BaseModel):
     class_name: str
     confidence: float
-    bbox: BoundingBox
-    mask_coords: List[List[float]]  # Contornos de la máscara
 
 
-class MetricsData(BaseModel):
+class Metrics(BaseModel):
     total_objects: int
     avg_confidence: float
     processing_time_ms: float
@@ -43,10 +41,10 @@ class MetricsData(BaseModel):
 
 
 class InferenceResponse(BaseModel):
-    mode: AnalysisMode
-    objects: List[DetectionObject | SegmentationObject]
-    metrics: MetricsData
-    visualized_image_base64: str
+    mode: Mode
+    objects: List[DetectedObject]
+    predictions: List[ClassPrediction]
+    metrics: Metrics
     image_width: int
     image_height: int
 
@@ -54,7 +52,6 @@ class InferenceResponse(BaseModel):
 class PreloadedImage(BaseModel):
     id: str
     name: str
-    path: str
     num_objects: Optional[int] = None
     classes: Optional[List[str]] = None
 

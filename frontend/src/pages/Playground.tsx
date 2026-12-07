@@ -46,7 +46,7 @@ export default function Playground() {
       <header className="px-6 py-3 border-b border-gray-800 flex items-center justify-between gap-4 flex-wrap">
         <div>
           <h1 className="text-xl font-bold">YOLO26 Vision Playground</h1>
-          <p className="text-xs text-gray-400">Detección de objetos vs. segmentación de instancias</p>
+          <p className="text-xs text-gray-400">Detección, segmentación, pose, clasificación y cajas orientadas</p>
         </div>
       </header>
 
@@ -60,16 +60,18 @@ export default function Playground() {
             onSelectPreloaded={id => { setSelectedId(id); setFile(null); setFileUrl(null); reset() }}
             onUpload={f => { setFile(f); setFileUrl(URL.createObjectURL(f)); setSelectedId(null); reset() }}
           />
-          <section>
-            <h3 className="text-xs uppercase tracking-wider text-gray-400 mb-2">
-              Umbral de confianza: {(conf * 100).toFixed(0)}%
-            </h3>
-            <input
-              type="range" min="0.1" max="0.9" step="0.05" value={conf}
-              onChange={e => setConf(parseFloat(e.target.value))}
-              disabled={loading} className="w-full"
-            />
-          </section>
+          {mode !== 'classification' && (
+            <section>
+              <h3 className="text-xs uppercase tracking-wider text-gray-400 mb-2">
+                Umbral de confianza: {(conf * 100).toFixed(0)}%
+              </h3>
+              <input
+                type="range" min="0.1" max="0.9" step="0.05" value={conf}
+                onChange={e => setConf(parseFloat(e.target.value))}
+                disabled={loading} className="w-full"
+              />
+            </section>
+          )}
           <button
             onClick={run}
             disabled={loading || !imageUrl}
