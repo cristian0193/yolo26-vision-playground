@@ -6,6 +6,16 @@ Aplicación académica para comparar **detección de objetos** (cajas) y **segme
 - **Frontend:** React + TypeScript + Vite + Tailwind. Las cajas y máscaras se dibujan en el navegador sobre la imagen original.
 - **Imágenes:** 3 ejemplos de COCO val2017 más subida propia.
 
+## Vista previa
+
+**Segmentación de instancias:** una máscara por objeto, con contorno real y detalle por instancia en el panel derecho.
+
+![Segmentación de instancias](docs/segmentation.jpg)
+
+**Detección de objetos:** una caja por objeto. Al pasar el cursor sobre un objeto o su fila, se resalta y el resto se atenúa.
+
+![Detección de objetos](docs/detection.jpg)
+
 ## Requisitos
 
 - Python 3.10–3.12 (PyTorch no publica ruedas para Python 3.13 en Mac Intel).
