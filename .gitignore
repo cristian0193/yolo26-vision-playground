@@ -1,0 +1,42 @@
+# Backend
+backend/__pycache__/
+backend/.venv/
+backend/venv/
+backend/.env
+backend/app/__pycache__/
+backend/app/ml/__pycache__/
+backend/app/routes/__pycache__/
+backend/app/datasets/__pycache__/
+backend/.pytest_cache/
+*.pyc
+*.pyo
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.env.local
+frontend/.vite/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Models (large files)
+backend/**/*.pt
+backend/**/*.pth
+
+# Logs
+*.log
+
+# Claude Code local settings
+.claude/
+
+# Python caches (any depth)
+__pycache__/
+
+# Sample images are fetched by backend/download_coco_samples.py
+backend/data/coco_samples/*.jpg

@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+python-multipart
+ultralytics>=8.4.0
+opencv-python-headless
+numpy<2
+Pillow
+pydantic
+torch==2.2.2
+torchvision==0.17.2
+requests
